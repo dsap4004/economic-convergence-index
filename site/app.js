@@ -6,6 +6,7 @@ const day=86400000
 const age=date=>Math.floor((Date.now()-Date.parse(date))/day)
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark)
+ document.querySelector('meta[name=theme-color]').content=dark?'#0b3635':'#ffffff'
  $('theme').textContent=dark?'☀ Light':'☾ Dark'
 }
 theme(localStorage.theme?localStorage.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches)
@@ -26,7 +27,7 @@ function render(data){
  if(age(f.date)>150||state.errors.sec)flags.push('SEC')
  if(!state.at||age(state.at)>1)flags.push('daily refresh')
  $('status').className=flags.length?'warn':''
- $('status').textContent=(navigator.onLine?'':'Offline · ')+(flags.length?'Stale or unverified — '+flags.join(', ')+' · ':'')+'Last successful data retrieval '+[f.at,...Object.values(meta).map(a=>a.at(-1).at),crosscheck.at].sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1)
+ $('status').textContent=(navigator.onLine?'':'Offline · ')+(flags.length?'Stale or unverified — '+flags.join(', ')+' · ':'')+ 'Last successful data retrieval '+[f.at,...Object.values(meta).map(a=>a.at(-1).at),crosscheck.at].sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1)
  $('asof').textContent=f.date
  const [cash,b,e,p,q]=f.inputs, usd=n=>n==null?'unavailable':'$'+fmt(n/1e6,3)+'M'
  const notes=[usd(b+e)+' investments / '+usd(cash==null?null:cash+b+e)+' combined. Cash component '+usd(cash)+'.',
@@ -52,13 +53,11 @@ function render(data){
  const dates=Object.keys(series)
  const last=dates.filter(d=>series[d].eth_ratio!=null).at(-1)
  function offset(d,n){return new Date(Date.parse(d)-n*day).toISOString().slice(0,10)}
- function sum(k,start){
-  const a=Array.from({length:30},(_,i)=>series[offset(last,i+start)]?.[k])
-  return a.some(x=>x==null)?null:a.reduce((a,b)=>a+b)
- }
- const movement=k=>sum(k,0)==null||sum(k,30)==null?null:Math.sign(sum(k,0)-sum(k,30))
+ const [prior,latest]=data.feedback
+ const movement=k=>!prior||!latest?null:Math.sign(latest[k]-prior[k])
+ const windows=data.feedback.map(m=>m?'<p>Through '+m.end+' · '+fmt(m.demand)+' transactions · '+fmt(m.capture)+' ETH residual / '+fmt(m.issued)+' issued</p>':'<p>Incomplete period</p>').join('')
  const diag={'1,1':'Reintegration','1,-1':'Possible transmission lag','1,0':'Expansion without reintegration','0,1':'Capture improvement','-1,1':'Possible extraction','-1,-1':'Divergence'}
- $('feedback').innerHTML='<h2>Demand &amp; monetary feedback</h2><p>ETH · '+last+' · proxy</p><h2>'+pct(series[last].eth_ratio)+' residual / issuance</h2><p>Issuance less net supply growth approximates burn after London. Supply revisions, penalties and timing can distort it. Negative residuals are omitted. Ratios can exceed 100%.</p><p><b>'+(diag[[movement('eth_TxCnt'),movement('eth_residual')]]||'No directional finding')+'</b> · Two adjacent 30-day totals through '+last+'. Missing days prevent comparison.</p><p>Rising transaction counts and rising capture suggest reintegration. Both falling suggests divergence. More activity with falling capture suggests a transmission failure. Low burn alone is inconclusive.</p><p>L2 pass-through, blob burn, validator pay and capacity remain unresolved. Upgrades earn no points.</p>'
+ $('feedback').innerHTML='<h2>Demand &amp; monetary feedback</h2><p>ETH · '+last+' · proxy</p><h2>'+pct(series[last].eth_ratio)+' residual / issuance</h2><p>Issuance less net supply growth approximates burn after London. Supply revisions, penalties and timing can distort it. Negative residuals are omitted. Ratios can exceed 100%.</p><p><b>'+(diag[[movement('demand'),movement('capture')]]||'No directional finding')+'</b> · Two adjacent 30-day totals using issuance and closing stocks at each boundary.</p>'+windows+'<p>Rising transaction counts and rising capture suggest reintegration. Both falling suggests divergence. More activity with falling capture suggests a transmission failure. Low burn alone is inconclusive.</p><p>L2 pass-through, blob burn, validator pay and capacity remain unresolved. Upgrades earn no points.</p>'
  $('metric').innerHTML=Object.entries(keys).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')
  function chart(){
   const key=$('metric').value, quarterly=['legacy','bitcoin','capture','competitor'].includes(key)

@@ -20,3 +20,13 @@ Use GitHub Free with a public repository, standard Ubuntu runners, Pages source 
 
 ## Measurement
 The dashboard reports scoped observations, never calibrated milestones. See config/metrics.json and config/sources.json. No approved anchors exist. Every historical date therefore has 0% weighted coverage and logical bounds 0–100. No proxy goes directly into the score. Quarterly SEC stocks revalue with prices. They cannot prove flows, independent settlement or global adoption. Daily network activity is context only. Method 1.2.0 starts with the 2017–2026 Coin Metrics archive, nine Coinbase balance sheet dates and a bounded Lido deposit example. The two rounded YCharts dates are a separate cross-check. See the source links in the dashboard. Research use only.
+
+## Sources and revisions
+
+[Coin Metrics Community Data](https://github.com/coinmetrics/data) supplies the BTC, ETH and LTC daily archives. Compressed CSV files carry Git blob checksums. Later JSON responses retain SHA-256 hashes, URLs and acquisition times with seven days of revision overlap. The latest validated vintage wins by date. To reproduce older vintages use the corresponding Git commit. Provider data remains subject to its original terms. No wrappers or layer totals are added. ETH residual is issuance less supply change, a burn proxy sensitive to supply accounting. Aggregate windows use opening and closing stock and total issuance. This cannot separate blob fees, penalties and execution burn.
+
+The SEC source mapping links to individual Coinbase reports. The input CSV contains transcribed fair values in USD thousands and cash in USD billions. Comparative year ends come from the following September report. Investment holdings, liability fair value and cash outside fair value accounting represent distinct roles. The same units could circulate between books. Do not add the books or infer productive end use. SEC access failures keep the last reviewed data. The automated filing parser is provisional and requires matching units and headings.
+
+The Lido sample records one Submitted event in wei. Without evidence about the pre-deposit economic role it remains unclassified. No aggregate activity inference is valid. The YCharts cross-check records rounded ETH transaction counts only. Historical series and all bounds are exported in JSON. Missing coverage counts denote no observations.
+
+Method 1.2.0 uses fixed original weights and no completion thresholds. Theoretical prediction and destination are distinct. A fall in Bitcoin share can coexist with growth of another independent economy. A rise in native demand without monetary feedback can indicate failed transmission. These diagnostics cannot establish causality.

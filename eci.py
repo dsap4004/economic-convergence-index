@@ -39,6 +39,18 @@ def calculate(start=ingest.START):
             if residual>=0:
                 row['eth_residual']=residual
                 row['eth_ratio']=100*residual/row['eth_IssTotNtv']
+    def month(end):
+        days=[daily.get(str(end-timedelta(days=i)),{}) for i in range(30)]
+        start_stock=daily.get(str(end-timedelta(days=30)),{}).get('eth_SplyCur')
+        if not start_stock or any('eth_IssTotNtv' not in r for r in days):
+            return None
+        issued=sum(r['eth_IssTotNtv'] for r in days)
+        residual=issued-(days[0]['eth_SplyCur']-start_stock)
+        if residual<0:
+            return None
+        return dict(demand=sum(r['eth_TxCnt'] for r in days),capture=residual,issued=issued,end=str(end))
+    endpoint=date.fromisoformat(max(series['eth']))
+    feedback=[month(endpoint-timedelta(days=i)) for i in (30,0)]
     btc=series['btc']
     last=date.fromisoformat(max(btc))
     window=[btc[str(last-timedelta(days=i))] for i in range(365)]
@@ -59,8 +71,8 @@ def calculate(start=ingest.START):
         # No scoped proxy is an approved global measurement.
         scores[d]=score({})
     for y in coverage:
-        coverage[y]['partial']=y+'-12-31' not in daily or y+'-01-01' not in daily or y+'-12-31'>max(series['eth'])
-    return dict(reg=REG,series=daily,coverage=coverage,meta=meta,books=filing,score=score({}),
+        coverage[y]['partial']=any(coverage[y].get(a+'_TxCnt',0)!=(date(int(y)+1,1,1)-date(int(y),1,1)).days for a in series)
+    return dict(feedback=feedback,reg=REG,series=daily,coverage=coverage,meta=meta,books=filing,score=score({}),
                 scores=scores,state=state,channel=channel,rotation=sample(),
                 crosscheck=dict(values=recent,url=ingest.SRC['recent'],at='2026-12-15T17:31:00Z'))
 
