@@ -95,10 +95,10 @@ def read_report(html, day):
     if 'in thousands, except units' not in text.lower():
         raise ValueError('unit check')
     def book(label):
-        section=text.lower().split(label+' (in thousands, except units):')[-1][:1300]
+        section=text.lower().split(label+' (in thousands, except units):')[-1][:1300].strip()
         if len(section)==len(text) or label+' (in thousands, except units):' not in text.lower():
             raise ValueError('unknown filing layout')
-        if not section.startswith(date.fromisoformat(day).strftime('%B %d, %Y')) or 'units cost basis fair value' not in section:
+        if not section.startswith(date.fromisoformat(day).strftime('%B %d, %Y').lower()) or 'units cost basis fair value' not in section:
             raise ValueError('table header')
         return [re.search(asset+r' [\d,]+ [\d,]+ ([\d,]+)',section)[1].replace(',','') for asset in ('bitcoin','ethereum')]
     cash=re.search(r'Excludes cash and cash equivalents(?: not measured and recorded at fair value)? of ([\d.]+) billion',text)

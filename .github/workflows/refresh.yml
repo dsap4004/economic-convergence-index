@@ -48,6 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pages: write
+      contents: read
       id-token: write
     environment:
       name: github-pages
@@ -58,3 +59,10 @@ jobs:
       - name: Verify anonymous delivery
         run: |
           curl -fsSL --retry 5 --retry-delay 10 "${{ steps.deploy.outputs.page_url }}snapshot.json" | python -c 'import json,sys; assert json.load(sys.stdin)["series"]'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check deployed site in a signed-out browser
+        run: |
+          npm install --no-save puppeteer@24
+          node tests/browser.cjs "${{ steps.deploy.outputs.page_url }}"

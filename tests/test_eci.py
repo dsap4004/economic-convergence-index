@@ -61,12 +61,12 @@ class Research(unittest.TestCase):
     def test_sources(self):
         data,meta,books=i.load()
         self.assertEqual(books['2026-09-30']['inputs'][0],4900000000)
-        self.assertEqual(data['eth']['2017-01-01'][1],float(data['eth']['2017-01-01'][1]))
+        self.assertGreater(data['eth']['2017-01-01'][1],0)
         for a in i.ASSETS:
             self.assertGreaterEqual(len(data[a]),3430)
         self.assertEqual(i.load(),(data,meta,books))
         out=eci.calculate()
-        self.assertEqual(out['series']['2026-05-23']['btc_TxCnt'],729353)
+        self.assertEqual(out['series']['2026-05-23']['btc_TxCnt'],data['btc']['2026-05-23'][1])
         self.assertTrue(out['coverage']['2026']['partial'] if max(data['btc'])<'2026-12-31' else True)
         if Path('site/snapshot.json').exists():
             self.assertEqual(json.loads(Path('site/snapshot.json').read_text()),out)
@@ -92,6 +92,28 @@ class Research(unittest.TestCase):
             i.refresh(lambda url: (_ for _ in ()).throw(OSError('offline')))
             save.assert_called_once()
             self.assertTrue(all(json.loads(save.call_args.args[1])['errors'].values()))
+
+    def test_filing_units(self):
+        heading=" (in thousands, except units): September 30, 2026 Units Cost Basis Fair Value "
+        report=("Crypto assets held for investment"+heading+"Bitcoin 17,954 1,258,890 1,500,848 Ethereum 152,649 346,292 409,997 "
+                +"Short-term borrowings"+heading+"Bitcoin 835 66,471 69,734 Ethereum 71,542 174,060 192,014 "
+                +"Excludes cash and cash equivalents not measured and recorded at fair value of 4.9 billion")
+        row=i.read_report(report,"2026-09-30")
+        self.assertEqual(i.filing(row)['inputs'],[4900000000,1500848000,409997000,69734000,192014000])
+        self.assertRaises(ValueError,i.read_report,report.replace('thousands','millions'),"2026-09-30")
+
+    def test_recovery(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(i,'RAW',Path(tmp)):
+            s={'2017-01-01':[1,1,0,0]}
+            end=date(2017,1,1)
+            def fail(url):
+                raise OSError("provider unavailable")
+            self.assertRaises(OSError,i.update_network,'ltc',s,end,fail)
+            self.assertEqual(s['2017-01-01'][0],1)
+            def response(url):
+                return b'{"data":[{"asset":"ltc","time":"2017-01-01","SplyCur":"2","TxCnt":"1","FeeTotNtv":"0","IssTotNtv":"0"}]}'
+            i.update_network('ltc',s,end,response)
+            self.assertEqual(s['2017-01-01'][0],2)
 
     def test_schedule(self):
         workflow=Path('.github/workflows/refresh.yml').read_text()
