@@ -47,7 +47,7 @@ def load():
 
 
 def commit(name,old,rows,requests):
-    if not rows or (old and max(rows)<max(old)):
+    if not rows or (old and min(rows)>=min(old) and max(rows)<max(old)):
         raise ValueError("empty or older response")
     for day in rows:
         date.fromisoformat(day)
@@ -103,7 +103,7 @@ def funding(get,start,end,asset):
     for page in range(60):
         if page:
             time.sleep(2.1)
-        rows=json.loads(get(url+"?"+urlencode(dict(start=epoch(start),end=before,limit=1000))))
+        rows=json.loads(get(url+"?"+urlencode(dict(start=epoch(start),end=before,limit=250))))
         if not rows:
             break
         for r in rows:
@@ -113,7 +113,7 @@ def funding(get,start,end,asset):
             if d not in result or result[d][0]<r[0]:
                 result[d]=[r[0],r[7],r[8]]
         before=min(r[0] for r in rows)-1
-        if before<epoch(start) or len(rows)<1000:
+        if before<epoch(start) or len(rows)<250:
             break
     return {d:r for d,r in result.items() if r[0]-epoch(d)>=23*3600000}
 
@@ -202,6 +202,8 @@ def refresh():
         old=series.get(name,{})
         initial=date(2017,1,1) if name=="deposits" else START
         start=max(initial,date.fromisoformat(max(old))-DAY*7) if old else initial
+        if name in ("BTC","ETH") and not old:
+            start=max(initial,end-90*DAY)
         requests=[]
         def get(url):
             body=fetch(url)
@@ -209,11 +211,21 @@ def refresh():
             return body
         try:
             if name=="compound":
-                if str(end) in old:
+                pending=[end-DAY*i for i in range(30) if str(end-DAY*i) not in old][:7]
+                if not pending:
                     continue
                 for url in CFG["compound"]["rpc"]:
                     try:
-                        rows=compound(url,old,end)
+                        rows={}
+                        for day in pending:
+                            try:
+                                rows.update(compound(url,old,day))
+                            except ValueError as exc:
+                                if str(exc)!="no event evidence":
+                                    raise
+                                print("No event evidence",day)
+                        if not rows:
+                            raise ValueError("No events in sampled periods")
                         requests.append(dict(url=url))
                         break
                     except (OSError,ValueError,KeyError) as exc:
@@ -224,6 +236,13 @@ def refresh():
                 rows=adapter(get,start,end)
             commit(name,old,rows,requests)
             print("Validated",name,len(rows),min(rows),max(rows))
+            if name in ("BTC","ETH") and old and min(old)>str(initial):
+                stop=date.fromisoformat(min(old))-DAY
+                requests=[]
+                past=adapter(get,max(initial,stop-89*DAY),stop)
+                if past:
+                    commit(name,old,past,requests)
+                    print("Extended",name,min(past),max(past))
         except Exception as exc:
             errors[name]=str(exc)[:180]
             print("::warning::",name,errors[name])
