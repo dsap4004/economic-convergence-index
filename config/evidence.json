@@ -1,0 +1,28 @@
+{
+  "version": "1.2.1",
+  "compound": {
+    "rpc": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "contracts": {
+      "0x4ddc2d193948926d02f9b1fe9e1daa0718270ed5": "ETH",
+      "0x39aa39c021dfbae8fac545936693ac917d5e7563": "USDC"
+    },
+    "events": {
+      "0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f": "deposit",
+      "0xe5b754fb1abb7f01b499791d0b820ae3b6af3424ac1c59768edb53f4ec31a929": "withdraw"
+    },
+    "abi": "https://docs.compound.finance/v2/ctokens/",
+    "addresses": "https://github.com/compound-finance/compound-protocol/blob/master/networks/mainnet.json"
+  },
+  "funding": "https://api-pub.bitfinex.com/v2/funding/stats/f{asset}/hist",
+  "deposits": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DPSACBW027SBOG",
+  "prices": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
+  "funds": {
+    "IBIT": "333011/ishares-spot-bitcoin-trust-etf",
+    "ETHA": "337614/ishares-ethereum-trust-etf",
+    "IAU": "239561/ishares-gold-trust-etf"
+  },
+  "fund_url": "https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appSubType=ISHARES&appType=PRODUCT_PAGE&component=fundDownload&locale=en_US&portfolioId={id}&targetSite=us-ishares&userType=individual"
+}

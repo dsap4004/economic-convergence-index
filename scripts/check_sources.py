@@ -1,40 +1,30 @@
-"""Optional public data diagnostics. No writes to production history."""
-import json
-import re
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+import json,urllib.request,xml.etree.ElementTree as ET
 from datetime import datetime,timezone
-import xml.etree.ElementTree as ET
-
-funds={'IBIT':'333011/ishares-spot-bitcoin-trust-etf','ETHA':'337614/ishares-ethereum-trust-etf','IAU':'239561/ishares-gold-trust-etf'}
-def check(item):
-    name,url=item
+import io,zipfile
+cfg=json.load(open('config/evidence.json'))
+for k,v in cfg['funds'].items():
+    url=cfg['fund_url'].format(id=v.split('/')[0])
     try:
-        payload=None
-        if name.startswith('eth'):
-            payload=json.dumps(dict(jsonrpc='2.0',id=1,method='eth_blockNumber',params=[])).encode()
-        req=urllib.request.Request(url,data=payload,headers={'Content-Type':'application/json'} if payload else {})
-        with urllib.request.urlopen(req,timeout=25) as r:
-            buf=r.read(20000000)
-        detail=buf[:180]
-        if name in funds and b'Worksheet' in buf:
-            root=ET.fromstring(buf.lstrip(b'\xef\xbb\xbf \r\n'))
-            detail=[]
-            for w in root.findall('{*}Worksheet'):
-                rows=w.findall('.//{*}Row')
-                detail.append((list(w.attrib.values())[0],len(rows),[[x.text for x in row.findall('.//{*}Data')][:9] for row in rows[:2]]))
-        elif name=='flows':
-            detail=re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',buf.decode(errors='ignore')))[-600:]
-        elif name.startswith('fund'):
-            a=json.loads(buf)
-            detail=(a[0],a[-1],len(a))
-        print(name,len(buf),str(detail)[:1600])
-    except Exception as exc:
-        print(name,exc)
-
-if __name__=='__main__':
-    urls={k:'https://www.ishares.com/us/products/'+v+'/1467271812596.ajax?fileType=xls&fileName='+k+'&dataType=fund' for k,v in funds.items()}
-    urls.update({'fund'+a:'https://api-pub.bitfinex.com/v2/funding/stats/f'+a+'/hist?limit=100' for a in ['BTC','ETH']})
-    urls.update(flows='https://farside.co.uk/bitcoin-etf-flow-all-data/',deposits='https://fred.stlouisfed.org/graph/fredgraph.csv?id=DPSACBW027SBOG&cosd=2024-01-01',eth1='https://ethereum-rpc.publicnode.com',eth2='https://eth.drpc.org',block='https://eth.blockscout.com/api/v2/blocks',prices='https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc,eth&metrics=PriceUSD&start_time=2026-12-09',defi='https://api.llama.fi/protocol/aave-v3')
-    with ThreadPoolExecutor(3) as pool:
-        list(pool.map(check,urls.items()))
+        data=urllib.request.urlopen(url,timeout=20).read()
+        print(k,len(data),data[:35])
+        if data.startswith(b'PK'):
+            z=zipfile.ZipFile(io.BytesIO(data))
+            print(z.read('xl/workbook.xml')[:950],z.read('xl/sharedStrings.xml')[:850])
+        else:
+            root=ET.fromstring(data.lstrip(b'\xef\xbb\xbf \r\n'))
+            for sheet in root.findall('{*}Worksheet'):
+                rows=sheet.findall('.//{*}Row')
+                print(k,list(sheet.attrib.values())[0],len(rows),str([[x.text for x in row.findall('.//{*}Data')][:9] for row in rows[:2]])[:360])
+    except Exception as e:
+        print(k,e)
+rpc=cfg['compound']
+def call(method,params):
+    req=urllib.request.Request(rpc['rpc'][0],data=json.dumps(dict(jsonrpc='2.0',id=1,method=method,params=params)).encode(),headers={'Content-Type':'application/json'})
+    r=json.load(urllib.request.urlopen(req,timeout=20))
+    if 'error' in r: raise ValueError(r['error'])
+    return r['result']
+try:
+    n=int(call('eth_blockNumber',[]),16)-12000
+    logs=call('eth_getLogs',[dict(address=list(rpc['contracts']),topics=[list(rpc['events'])],fromBlock=hex(n),toBlock=hex(n+7199))])
+    print('Compound',n,len(logs),logs[0]['transactionHash'] if logs else None)
+except Exception as e:print('RPC',e)
