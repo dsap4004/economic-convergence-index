@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-15T17:41:36+00:00",
+  "errors": {
+    "btc": null,
+    "eth": null,
+    "ltc": null,
+    "sec": "HTTP Error 403: Forbidden"
+  }
+}
