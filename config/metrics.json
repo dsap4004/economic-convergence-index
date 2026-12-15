@@ -1,22 +1,120 @@
 {
- "version":"1.2.0",
- "calibration":"Pending owner approval",
- "anchors":{},
- "dimensions":{
- "Economic cycle migration":{"bitcoin":3,"cycle":5,"capture":10,"internal":12},
- "Economic homeostasis":{"demand":6,"feedback":5,"transmission":6,"capacity":3},
- "Monetary integrity":{"integrity":15},
- "Decentralized authority":{"authority":15},
- "Productive capital formation":{"formation":10},
- "Credit integrity":{"credit":5},
- "Organic monetary adoption":{"adoption":5}},
- "stages":[
- ["legacy","Legacy monetary displacement","100 × decentralized passive reserves / all comparable reserves","Coinbase BTC + ETH investments divided by those investments plus reported cash equivalents outside fair-value accounting, including dollar-linked balances. Cash is rounded to $0.1B and may include operating funds. Excludes money funds, Treasury holdings and customer assets. This balance-sheet mix cannot establish actual migration."],
- ["bitcoin","Bitcoin monetary counterweight","100 × passive BTC / comparable decentralized savings","BTC share of Coinbase BTC and ETH investments at quarter end. Excludes operational, collateral and customer balances. Investment status cannot prove inactivity, independent custody or retention. Valuation changes affect all stock shares."],
- ["cycle","Legacy–Bitcoin economic cycle","√(100 × legacy in / classified in × 100 × legacy out / classified out)","Rolling 365 days. Transfers out of and into exchanges show channels only. Neither productive origin nor destination is identified. ETF flows alone also lack that attribution."],
- ["capture","Ethereum-style economic capture","√(reserve share × productive capital share) for the same ecosystem","Coinbase ETH investment share paired with ETH share of BTC and ETH short-term borrowings by fair value. Interest-bearing credit is a lender deployment proxy. End use, staking overlap and settlement independence are unknown. Excludes collateral, other assets and stablecoin debt."],
- ["internal","Complete economic internalization","100 × internal rotation / all classified rotation in both directions","Requires linked passive and productive positions in a shared native monetary and settlement domain. ETH staking logs alone cannot prove reserve origin or final use. Dollar claims fail monetary independence. Unknown destinations remain unclassified."]],
- "units":{"SplyCur":"native stock","TxCnt":"transactions/day","IssTotNtv":"native/day","FeeTotNtv":"native/day","FlowInExNtv":"native/day","FlowOutExNtv":"native/day"},
- "scope":"Base networks only. Daily UTC flows and closing stocks. No wrappers, bridges or L2 totals. Quarterly proxy universe restricted to BTC and ETH.",
- "normalization":"clip((raw − a) / (b − a), 0, 1) × weight. No approved anchors."
+  "version": "1.2.1",
+  "calibration": "Pending owner approval",
+  "anchors": {},
+  "dimensions": {
+    "Economic cycle migration": {
+      "bitcoin": 3,
+      "cycle": 5,
+      "capture": 10,
+      "internal": 12
+    },
+    "Economic homeostasis": {
+      "demand": 6,
+      "feedback": 5,
+      "transmission": 6,
+      "capacity": 3
+    },
+    "Monetary integrity": {
+      "integrity": 15
+    },
+    "Decentralized authority": {
+      "authority": 15
+    },
+    "Productive capital formation": {
+      "formation": 10
+    },
+    "Credit integrity": {
+      "credit": 5
+    },
+    "Organic monetary adoption": {
+      "adoption": 5
+    }
+  },
+  "stages": [
+    [
+      "legacy",
+      "Legacy monetary displacement",
+      "100 × decentralized passive reserves / all comparable reserves",
+      "Scale comparison only. Two US-listed spot trusts relative to those trusts plus seasonally adjusted US commercial bank deposits. Deposits include operating cash and trust ownership is international. Gold is shown separately. Neither comparison identifies funds displaced from legacy money."
+    ],
+    [
+      "bitcoin",
+      "Bitcoin monetary counterweight",
+      "100 × passive BTC / comparable decentralized savings",
+      "IBIT share of the combined IBIT and ETHA net assets. One issuer and two custodial trusts only. NAV × shares outstanding measures investment exposure. Price changes and custody limit reserve attribution."
+    ],
+    [
+      "cycle",
+      "Legacy–Bitcoin economic cycle",
+      "√(100 × legacy in / classified in × 100 × legacy out / classified out)",
+      "Net share changes at daily NAV approximate primary creations and redemptions. In-kind transfers are possible. The productive endpoints of these flows and exchange transfers are unobserved, so both directional shares remain unknown."
+    ],
+    [
+      "capture",
+      "Ethereum-style economic capture",
+      "√(reserve share × productive capital share) for the same ecosystem",
+      "Pair each asset’s trust share with its share of active BTC and ETH margin loans at Bitfinex. Used credit is lender capital at risk. Neither real output nor native settlement is established. Only a denomination comparison."
+    ],
+    [
+      "internal",
+      "Complete economic internalization",
+      "100 × internal rotation / all classified rotation in both directions",
+      "Sample of Compound v2 ETH and USDC mint and redeem events on Ethereum. Direct matching calls proxy movement between liquid wallets and lending positions. USD claims remain external monetarily. Holding intent, subsequent use and off-chain destinations are unresolved."
+    ]
+  ],
+  "units": {
+    "SplyCur": "native stock",
+    "TxCnt": "transactions/day",
+    "IssTotNtv": "native/day",
+    "FeeTotNtv": "native/day",
+    "FlowInExNtv": "native/day",
+    "FlowOutExNtv": "native/day"
+  },
+  "scope": "Daily UTC network data, issuer reporting dates, Wednesday US bank deposits and explicit Ethereum block samples. Same-date stock comparisons only. Coinbase remains a separate quarterly series.",
+  "normalization": "clip((raw − a) / (b − a), 0, 1) × weight. No approved anchors.",
+  "channels": {
+    "depositMix": [
+      "US deposit comparison",
+      "100 × (IBIT + ETHA) / (IBIT + ETHA + bankUSD)",
+      "Weekly",
+      "IBIT,ETHA,deposits"
+    ],
+    "goldMix": [
+      "Gold trust comparison",
+      "100 × (IBIT + ETHA) / (IBIT + ETHA + IAU)",
+      "Fund dates",
+      "IBIT,ETHA,IAU"
+    ],
+    "btcReserve": [
+      "BTC trust share",
+      "100 × IBIT / (IBIT + ETHA)",
+      "Fund dates",
+      "IBIT,ETHA"
+    ],
+    "turnover": [
+      "IBIT net issuance scale",
+      "100 × sum of absolute daily net issuance over 365 days / ending net assets",
+      "Fund dates",
+      "IBIT"
+    ],
+    "ETHJoint": [
+      "ETH joint concentration",
+      "√(ETH trust share × ETH used credit share)",
+      "Matched dates",
+      "IBIT,ETHA,BTC,ETH,prices"
+    ],
+    "BTCJoint": [
+      "BTC joint concentration",
+      "√(BTC trust share × BTC used credit share)",
+      "Matched dates",
+      "IBIT,ETHA,BTC,ETH,prices"
+    ],
+    "nativeRotation": [
+      "Native lending rotation",
+      "100 × matched ETH position changes / matched ETH and USDC changes in USD",
+      "Last 3,600 finalized blocks of sampled UTC day",
+      "compound,prices"
+    ]
+  }
 }

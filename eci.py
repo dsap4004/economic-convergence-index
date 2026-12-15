@@ -6,7 +6,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import ingest
-from model import REG, score, classify
+import transitions
+import evidence
+from model import REG, classify
 
 SITE=Path('site')
 
@@ -61,6 +63,10 @@ def calculate(start=ingest.START):
         daily.setdefault(f['date'],{}).update(bitcoin=f['BTC']['m'],capture=f['ETH']['c'],competitor=f['BTC']['c'])
         if f['legacy'] is not None:
             daily[f['date']]['legacy']=f['legacy']
+    study=transitions.research()
+    for day,fields in study.pop('rows').items():
+        if day>=start:
+            daily.setdefault(day,{}).update(fields)
     daily=dict(sorted(daily.items()))
     coverage={}
     scores={}
@@ -69,10 +75,10 @@ def calculate(start=ingest.START):
         for key in r:
             counts[key]=counts.get(key,0)+1
         # No scoped proxy is an approved global measurement.
-        scores[d]=score({})
+        scores[d]=transitions.scored(r)
     for y in coverage:
         coverage[y]['partial']=any(coverage[y].get(a+'_TxCnt',0)!=(date(int(y)+1,1,1)-date(int(y),1,1)).days for a in series)
-    return dict(feedback=feedback,reg=REG,series=daily,coverage=coverage,meta=meta,books=filing,score=score({}),
+    return dict(feedback=feedback,reg=REG,series=daily,coverage=coverage,meta=meta,books=filing,score=scores[max(daily)],study=study,
                 scores=scores,state=state,channel=channel,rotation=sample(),
                 crosscheck=dict(values=recent,url=ingest.SRC['recent'],at='2026-12-15T17:31:00Z'))
 
@@ -104,5 +110,6 @@ if __name__=='__main__':
     args=cli.parse_args()
     if args.action in ('ingest','refresh'):
         ingest.refresh()
+        evidence.refresh()
     if args.action!='ingest':
         publish(args.start)

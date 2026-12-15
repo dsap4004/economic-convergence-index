@@ -1,6 +1,5 @@
-# 2026-12-15 · method 1.2.0
-- Implemented Python backtest, five candidate methods, conditional scoring, independent proxy bars, chart, light/dark PWA, CSV/JSON and portable ECI.html. Ten Python tests pass locally. Original design restored from a60b2a1 with the ECI mark and TwoWolves Economic Research header.
-- First successful Actions build persisted BTC, ETH and LTC through Dec 14 and passed Chrome checks at 320–1440 px and offline. Pages API repeatedly returned 404. Owner must enable Settings → Pages → GitHub Actions. The ECI-offline workflow artifact contains a standalone dashboard.
-- Nine SEC balance sheets through September 2026. Automated SEC submissions request returned 403. Preserve reviewed excerpts and test a compliant alternate filing feed. Coin Metrics incremental endpoint succeeded on Actions. Local network sockets prohibited.
-- Unresolved productive BTC flow endpoints and internal rotation. One Lido submission has unknown reserve origin. Expand classified events and settlement evidence. No global reserve stock, calibrated completion or approved composite anchors.
-- Next verify anonymous Pages and first cron execution. Check SEC parser against the next annual report before accepting new layouts. Real Android installation untested.
+# 2026-12-15 · 1.2.1
+- Expanded to FRED deposits from 2017, three issuer histories, Coin Metrics prices, Bitfinex utilized credit and Compound v2 position logs. Nine Coinbase quarters remain separate. Restored original ECI / TwoWolves Economic Research theme.
+- Calibration record confirms 30 migration points within 100. No approved thresholds. Regional/issuer proxies and sampled position changes remain separate from official scores.
+- 365-day net issuance and exchange channels lack productive endpoint attribution. First Ethereum sample unclassified. RPC and SEC availability intermittent. Preserve valid windows and expand direct call coverage. Next verify fresh funding vintages and event classifications.
+- Daily Actions builds tested on push. Pages deployment returned 404 pending activation by owner. Real Android installation and first cron pending. Use ECI.html offline.
