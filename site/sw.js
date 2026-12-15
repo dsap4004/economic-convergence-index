@@ -1,4 +1,4 @@
-const key='eci-v1.2-5'
+const key='eci-v1.2-7'
 const files=['./','index.html','style.css','app.js','manifest.webmanifest','192.png','512.png','snapshot.json','history.csv']
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())

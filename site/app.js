@@ -6,7 +6,7 @@ const day=86400000
 const age=date=>Math.floor((Date.now()-Date.parse(date))/day)
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark)
- document.querySelector('meta[name=theme-color]').content=dark?'#203a36':'#405f59'
+ document.querySelector('meta[name=theme-color]').content=dark?'#1c302c':'#58746e'
  $('theme').textContent=dark?'☀ Light':'☾ Dark'
 }
 theme(localStorage.theme?localStorage.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches)
