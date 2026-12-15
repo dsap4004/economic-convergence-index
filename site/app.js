@@ -6,8 +6,8 @@ const day=86400000
 const age=date=>Math.floor((Date.now()-Date.parse(date))/day)
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark)
- document.querySelector('meta[name=theme-color]').content=dark?'#1c302c':'#58746e'
- $('theme').textContent=dark?'☀ Light':'☾ Dark'
+ document.querySelector('meta[name=theme-color]').content=dark?'#222122':'#e4e1da'
+ $('theme').textContent=dark?'Light mode':'Dark mode'
 }
 theme(localStorage.theme?localStorage.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches)
 $('theme').onclick=()=>{
@@ -27,8 +27,10 @@ function render(data){
  if(age(f.date)>150||state.errors.sec)flags.push('SEC')
  if(!state.at||age(state.at)>1)flags.push('daily refresh')
  $('status').className=flags.length?'warn':''
- $('status').textContent=(navigator.onLine?'':'Offline · ')+(flags.length?'Stale or unverified — '+flags.join(', ')+' · ':'')+ 'Last successful data retrieval '+[f.at,...Object.values(meta).map(a=>a.at(-1).at),crosscheck.at].sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1)
- $('asof').textContent=f.date
+ $('status').textContent=(navigator.onLine?'':'Offline · ')+(flags.length?'Stale or unverified sources · '+flags.join(', ')+' · ':'')+ 'Last successful data retrieval '+new Date([f.at,...Object.values(meta).map(a=>a.at(-1).at),crosscheck.at].sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1)).toUTCString()
+ const longDate=d=>new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})
+ $('observed').textContent=longDate(Object.values(meta).map(a=>a.at(-1).end).sort()[0])
+ $('asof').textContent='Quarter ended '+longDate(f.date)
  const [cash,b,e,p,q]=f.inputs, usd=n=>n==null?'unavailable':'$'+fmt(n/1e6,3)+'M'
  const notes=[usd(b+e)+' investments / '+usd(cash==null?null:cash+b+e)+' combined. Cash component '+usd(cash)+'.',
  usd(b)+' BTC / '+usd(b+e)+' combined. ETH '+usd(e)+'.',
@@ -37,10 +39,10 @@ function render(data){
  link(rotation.url,'Lido log 813')+' · '+fmt(rotation.directions.deploy.unknown,8)+' ETH submitted. No linked release observed. Classified '+pct(rotation.coverage)+' · sample bounds 0–100%.']
  $('bars').innerHTML=reg.stages.map(([k,title,formula,scope],i)=>{
   const v=values[i]
-  return '<details><summary><span class="num">0'+(i+1)+'</span><span>'+title+'</span>'+(v==null?'<small>Unknown</small>':'<b>'+pct(v)+' <small>proxy</small></b>')+'<span class="track '+(v==null?'empty':'')+'">'+(v==null?'':'<span style="width:'+v+'%"></span>')+'</span></summary><p><b>'+formula+'</b></p><p>'+scope+'</p><p>'+notes[i]+' '+([0,1,3].includes(i)?link(f.url,'SEC filing'):'')+'</p><p>Migration weight · '+(reg.dimensions['Economic cycle migration'][k]||0)+' points</p></details>'
+  return '<details><summary><span class="num">0'+(i+1)+'</span><span>'+title+'</span>'+(v==null?'<small>Unavailable</small>':'<b>'+pct(v)+' <small>proxy</small></b>')+'<span class="track '+(v==null?'empty':'')+'">'+(v==null?'':'<span style="width:'+v+'%"></span>')+'</span></summary><p><b>'+formula+'</b></p><p>'+scope+'</p><p>'+notes[i]+' '+([0,1,3].includes(i)?link(f.url,'SEC filing'):'')+'</p><p>Migration weight · '+(reg.dimensions['Economic cycle migration'][k]||0)+' points</p></details>'
  }).join('')
  $('score').innerHTML='<h2>Composite ECI</h2><strong>'+(score.total??'Uncalibrated')+'</strong><p>Logical bounds '+score.lower+'–'+score.upper+' / 100</p><p>'+score.coverage+'% weighted coverage · No approved anchors. Missing points stay open.</p><details><summary>Weights &amp; calculation</summary>'+Object.entries(reg.dimensions).map(([name,w])=>'<p>'+name+' · '+Object.values(w).reduce((a,b)=>a+b)+'<br>'+Object.entries(w).map(([k,v])=>k+' '+v).join(' · ')+'</p>').join('')+'<p>'+reg.normalization+' Bounds add all unknown weights to known points.</p></details>'
- $('comparison').innerHTML='<h2>Path &amp; destination</h2><p>Predicted path · BTC savings to ETH capture. Compare both destinations within the sample.</p><table><tr><th>Base</th><th>Reserve</th><th>Credit</th><th>Capture</th></tr>'+['BTC','ETH'].map(a=>'<tr><td>'+a+'</td>'+['m','p','c'].map(k=>'<td>'+pct(f[a][k])+'</td>').join('')+'</tr>').join('')+'</table><p>Global migration and other ecosystems remain unmeasured.</p>'
+ $('comparison').innerHTML='<h2>Ecosystem comparison</h2><p>The thesis predicts a shift from BTC savings toward ETH. Both bases can gain or lose share.</p><table><tr><th>Base</th><th>Reserve</th><th>Credit</th><th>Capture</th></tr>'+['BTC','ETH'].map(a=>'<tr><td>'+a+'</td>'+['m','p','c'].map(k=>'<td>'+pct(f[a][k])+'</td>').join('')+'</tr>').join('')+'</table><p>Global migration and other ecosystems remain unmeasured.</p>'
  $('sources').innerHTML='<h2>Source health</h2><p>'+sources.join('</p><p>')+'</p><p>'+link(f.url,'Coinbase · SEC')+' through '+f.date+'<br>Retrieved '+f.at+'</p><p>'+link(crosscheck.url,'Independent ETH check')+' · '+Object.entries(crosscheck.values).map(([d,n])=>d+' ≈ '+fmt(n)+' tx').join(' · ')+'. Separate rounded sample.</p>'
  const messages=document.createElement('p')
  messages.textContent='Last automated attempt · '+(state.at||'Pending')+' '+Object.entries(state.errors).filter(([k,v])=>v).map(([k,v])=>k+' '+v).join(' / ')
@@ -73,9 +75,9 @@ function render(data){
   ds.forEach((d,i)=>{
    const gap=i?(Date.parse(d)-Date.parse(ds[i-1]))/day:Infinity
    path+=(gap>(quarterly?92:1)?'M':'L')+x(d).toFixed(2)+' '+y(d).toFixed(2)
-   if(quarterly||ds.length<=45)dots+='<circle cx="'+x(d)+'" cy="'+y(d)+'" r="3" fill="var(--green)"/>'
+   if(quarterly||ds.length<=45)dots+='<circle cx="'+x(d)+'" cy="'+y(d)+'" r="3" fill="var(--accent)"/>'
   })
-  $('plot').innerHTML='<svg role="img" aria-label="'+keys[key]+'" viewBox="0 0 '+w+' 230" fill="var(--muted)" font-size="11">'+[0,.5,1].map(f=>'<path stroke="var(--line)" d="M53 '+(h-f*180)+'H'+w+'"/><text y="'+(h-f*180+4)+'">'+Intl.NumberFormat('en',{notation:'compact'}).format(f*hi)+'</text>').join('')+'<path fill="none" stroke="var(--green)" stroke-width="1.6" d="'+path+'"/>'+dots+'<text x="54" y="222">'+start+'</text><text x="'+w+'" text-anchor="end" y="222">'+end+'</text><line id="cursor" stroke="var(--muted)" y1="15" y2="200" visibility="hidden"/></svg>'
+  $('plot').innerHTML='<svg role="img" aria-label="'+keys[key]+'" viewBox="0 0 '+w+' 230" fill="var(--muted)" font-size="11">'+[0,.5,1].map(f=>'<path stroke="var(--line)" d="M53 '+(h-f*180)+'H'+w+'"/><text y="'+(h-f*180+4)+'">'+Intl.NumberFormat('en',{notation:'compact'}).format(f*hi)+'</text>').join('')+'<path fill="none" stroke="var(--accent)" stroke-width="1.6" d="'+path+'"/>'+dots+'<text x="54" y="222">'+start+'</text><text x="'+w+'" text-anchor="end" y="222">'+end+'</text><line id="cursor" stroke="var(--muted)" y1="15" y2="200" visibility="hidden"/></svg>'
   $('plot').onpointermove=e=>{
    const pos=e.clientX-$('plot').getBoundingClientRect().left
    let lo=0,hi=ds.length-1
