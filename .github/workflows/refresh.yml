@@ -1,0 +1,60 @@
+name: Refresh and publish ECI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 9 * * *'
+concurrency:
+  group: eci-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python eci.py refresh
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save puppeteer@24
+      - run: |
+          python -m http.server 8310 --directory site --bind 127.0.0.1 &
+          node tests/browser.cjs
+      - run: |
+          du -sh site data .git
+          test $(du -sm site | cut -f1) -lt 900
+          git add data
+          if ! git diff --cached --quiet; then
+            git config user.name github-actions[bot]
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Record validated ECI observations and provider status"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Verify anonymous delivery
+        run: |
+          curl -fsSL --retry 5 --retry-delay 10 "${{ steps.deploy.outputs.page_url }}snapshot.json" | python -c 'import json,sys; assert json.load(sys.stdin)["series"]'

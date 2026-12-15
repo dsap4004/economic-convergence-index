@@ -1,0 +1,23 @@
+{
+  "bulk": "https://raw.githubusercontent.com/coinmetrics/data/master/csv/",
+  "api": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
+  "filings": {
+    "20240930": "https://www.sec.gov/Archives/edgar/data/1679788/000167978824000187/coin-20240930.htm",
+    "20250331": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000089/coin-20250331.htm",
+    "20250630": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000154/coin-20250630.htm",
+    "20250930": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000208/coin-20250930.htm",
+    "20260331": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000054/coin-20260331.htm",
+    "20260630": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000088/coin-20260630.htm",
+    "20260930": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm"
+  },
+  "recent": "https://ycharts.com/indicators/ethereum_transactions_per_day",
+  "submissions": "https://data.sec.gov/submissions/CIK0001679788.json",
+  "metrics": [
+    "SplyCur",
+    "TxCnt",
+    "FeeTotNtv",
+    "IssTotNtv",
+    "FlowInExNtv",
+    "FlowOutExNtv"
+  ]
+}
